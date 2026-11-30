@@ -1102,6 +1102,9 @@ GameObject:
   - component: {fileID: 1069630584316042432}
   - component: {fileID: 8972009549232033340}
   - component: {fileID: 2529906151589317564}
+  - component: {fileID: 837468745137088344}
+  - component: {fileID: 1289656849174632776}
+  - component: {fileID: 7245169754178896154}
   m_Layer: 0
   m_Name: Spider_Enemy
   m_TagString: Untagged
@@ -1175,7 +1178,7 @@ NavMeshAgent:
   m_Acceleration: 8
   avoidancePriority: 50
   m_AngularSpeed: 120
-  m_StoppingDistance: 0
+  m_StoppingDistance: 5
   m_AutoTraverseOffMeshLink: 1
   m_AutoBraking: 1
   m_AutoRepath: 1
@@ -1202,6 +1205,7 @@ MonoBehaviour:
   capasObstaculos:
     serializedVersion: 2
     m_Bits: 128
+  intervaloActualizacionIA: 0.2
 --- !u!114 &8972009549232033340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1232,11 +1236,147 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AtaqueArana
   agent: {fileID: 0}
   animController: {fileID: 0}
-  rangoAtaque: 2.2
-  alcanceGolpe: 2.8
+  rangoAtaque: 5.2
+  alcanceGolpe: 5.3
   danoPorGolpe: 25
   tiempoEntreAtaques: 1.5
   retardoImpacto: 0.42
+  distanciaMinimaAlJugador: 2.2
+  velocidadDeRetroceso: 3
+--- !u!65 &837468745137088344
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573667837667212162}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.5299602, y: 1.6042936, z: 2.7151337}
+  m_Center: {x: -0.041327238, y: 0.3021468, z: -0.6153953}
+--- !u!82 &1289656849174632776
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573667837667212162}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 4566087003091647845, guid: d5cb0ae9649f118428cc8afe19f21588, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 0
+  MinDistance: 2
+  MaxDistance: 20
+  Pan2D: 0
+  rolloffMode: 1
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &7245169754178896154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573667837667212162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 624fc6a3312e81d4dbf88a4c9bdfe44b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioArana
+  clipAtaque: {fileID: 8300000, guid: 722d608f4b796f9428b40dbec8a4410e, type: 3}
+  clipImpacto: {fileID: 0}
+  volumenAtaque: 0.364
+  volumenImpacto: 0.411
 --- !u!1 &8945662196611480528
 GameObject:
   m_ObjectHideFlags: 0

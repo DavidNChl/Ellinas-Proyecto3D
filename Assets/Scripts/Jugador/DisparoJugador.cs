@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 public class DisparoJugador : MonoBehaviour
@@ -12,6 +13,7 @@ public class DisparoJugador : MonoBehaviour
     [SerializeField] private float danoDisparo = 25f;
     [SerializeField] private float alcance = 100f;
     [SerializeField] private LayerMask capasImpactables;
+    public event Action DisparoRealizado;
 
     private static readonly int DispararHash = Animator.StringToHash("Disparar");
 
@@ -40,7 +42,7 @@ public class DisparoJugador : MonoBehaviour
 
         if (animatorArma != null)
             animatorArma.SetTrigger(DispararHash);
-
+        DisparoRealizado?.Invoke();
         Ray rayo = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
         if (Physics.Raycast(rayo, out RaycastHit hit, alcance, capasImpactables, QueryTriggerInteraction.Ignore))

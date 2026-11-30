@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
@@ -16,11 +17,15 @@ public class AtaqueArana : MonoBehaviour
     [SerializeField] private float tiempoEntreAtaques = 1.5f;
     [Tooltip("Segundos desde que inicia la animación hasta que las patas golpean (ej. frame 25 de 60fps = 0.42s).")]
     [SerializeField] private float retardoImpacto = 0.42f;
+    [SerializeField, Min(0f)] private float distanciaMinimaAlJugador = 2.2f;
+    [SerializeField, Min(0f)] private float velocidadDeRetroceso = 3f;
 
     private Transform jugador;
     private SaludJugador saludJugador;
     private float temporizadorAtaque;
     private bool golpeYaAplicadoEnEsteAtaque;
+    public event Action AtaqueIniciado;
+    public event Action ImpactoConfirmado;
 
     public bool PuedeAtacar { get; set; } = true;
 
@@ -71,9 +76,47 @@ public class AtaqueArana : MonoBehaviour
 
         if (animController != null)
             animController.ReproducirAtaque();
+        if (animController != null)
+            animController.ReproducirAtaque();
+
+        AtaqueIniciado?.Invoke();
 
         // Respaldo sincronizado por tiempo por si el Animator está en un hijo y no dispara el Animation Event
         StartCoroutine(AplicarDanoConRetardo());
+    }
+    private void LateUpdate()
+    {
+        if (jugador == null || !agent.isActiveAndEnabled ||
+            !agent.isOnNavMesh || agent.isStopped ||
+            agent.isOnOffMeshLink)
+        {
+            return;
+        }
+
+        Vector3 separacion = agent.nextPosition - jugador.position;
+        separacion.y = 0f;
+
+        float distancia = separacion.magnitude;
+        if (distancia >= distanciaMinimaAlJugador)
+            return;
+
+        Vector3 direccion = distancia > 0.001f
+            ? separacion / distancia
+            : -transform.forward;
+
+        direccion.y = 0f;
+        direccion.Normalize();
+
+        float paso = Mathf.Min(
+            velocidadDeRetroceso * Time.deltaTime,
+            distanciaMinimaAlJugador - distancia
+        );
+
+        Vector3 destino = agent.nextPosition + direccion * paso;
+
+        // Evita retroceder fuera de la superficie navegable.
+        if (!agent.Raycast(destino, out _))
+            agent.Move(direccion * paso);
     }
 
     private IEnumerator AplicarDanoConRetardo()
@@ -93,6 +136,7 @@ public class AtaqueArana : MonoBehaviour
         {
             golpeYaAplicadoEnEsteAtaque = true;
             saludJugador.RecibirDano(danoPorGolpe);
+            ImpactoConfirmado?.Invoke();
         }
     }
 }

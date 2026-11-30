@@ -18,6 +18,7 @@ public class ControladorJugador : MonoBehaviour
     [Tooltip("Altura aproximada del salto en metros.")]
     [SerializeField] private float fuerzaSalto = 1.35f;
     [SerializeField] private float gravedad = -20f;
+    [SerializeField] private LayerMask capasDeSuelo;
 
     private CharacterController controller;
     private float velocidadVertical;
@@ -106,11 +107,9 @@ public class ControladorJugador : MonoBehaviour
             transform.rotation = vista.MovementRotation;
         }
 
-        if (input.JumpPressed && enSuelo)
+        if (input.JumpPressed && enSuelo && TieneApoyoTransitable())
         {
-            velocidadVertical = Mathf.Sqrt(
-                fuerzaSalto * -2f * gravedad
-            );
+            velocidadVertical = Mathf.Sqrt(fuerzaSalto * -2f * gravedad);
         }
 
         velocidadVertical += gravedad * Time.deltaTime;
@@ -132,6 +131,31 @@ public class ControladorJugador : MonoBehaviour
         {
             velocidadVertical = 0f;
         }
+    }
+    private bool TieneApoyoTransitable()
+    {
+        Bounds limites = controller.bounds;
+
+        // Empieza un poco por encima de la base de la cápsula.
+        Vector3 origen = new Vector3(
+            limites.center.x,
+            limites.min.y + 0.15f,
+            limites.center.z
+        );
+
+        if (!Physics.Raycast(
+            origen,
+            Vector3.down,
+            out RaycastHit impacto,
+            0.30f,
+            capasDeSuelo,
+            QueryTriggerInteraction.Ignore))
+        {
+            return false;
+        }
+
+        float inclinacion = Vector3.Angle(impacto.normal, Vector3.up);
+        return inclinacion <= controller.slopeLimit;
     }
 
     private void OnDisable()
