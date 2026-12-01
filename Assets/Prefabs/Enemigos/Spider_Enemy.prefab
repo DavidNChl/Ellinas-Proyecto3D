@@ -1105,6 +1105,7 @@ GameObject:
   - component: {fileID: 837468745137088344}
   - component: {fileID: 1289656849174632776}
   - component: {fileID: 7245169754178896154}
+  - component: {fileID: 5205725846549059413}
   m_Layer: 0
   m_Name: Spider_Enemy
   m_TagString: Untagged
@@ -1285,7 +1286,7 @@ AudioSource:
   SpatializePostEffects: 0
   Priority: 128
   DopplerLevel: 0
-  MinDistance: 2
+  MinDistance: 6
   MaxDistance: 20
   Pan2D: 0
   rolloffMode: 1
@@ -1375,8 +1376,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioArana
   clipAtaque: {fileID: 8300000, guid: 722d608f4b796f9428b40dbec8a4410e, type: 3}
   clipImpacto: {fileID: 0}
-  volumenAtaque: 0.364
-  volumenImpacto: 0.411
+  volumenAtaque: 0.682
+  volumenImpacto: 0.629
+  cadenciaPasos: {fileID: 5205725846549059413}
+  clipsPasos:
+  - {fileID: 8300000, guid: 002e546670560ab4fbd084cc4f1521a8, type: 3}
+  volumenPasos: 0.815
+--- !u!114 &5205725846549059413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8573667837667212162}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 458753b97189b8044bc03d8c91773f7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CadenciaPasosArana
+  metrosPorPaso: 1.05
 --- !u!1 &8945662196611480528
 GameObject:
   m_ObjectHideFlags: 0
