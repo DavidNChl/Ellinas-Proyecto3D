@@ -110,6 +110,8 @@ AudioMixerController:
   m_EnableSuspend: 1
   m_UpdateMode: 0
   m_ExposedParameters:
+  - guid: 7adf830ec486ade45bbd0c0a32e74567
+    name: AmbienceVol
   - guid: 59d3baa1b56f39d439ea39dfed14ad35
     name: MusicVol
   - guid: 660ce38bdc6e5b440acb9300ece6f136
@@ -136,6 +138,7 @@ AudioMixerGroupController:
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: 91439fd56ba57aa48bbbe2929554322f
   m_Children:
+  - {fileID: 6226614790110342969}
   - {fileID: -4263665523753642554}
   - {fileID: 8066839981028174661}
   m_Volume: 0ce9dec19671a1a4abf9c4475373ff0b
@@ -271,7 +274,6 @@ AudioMixerGroupController:
   m_Children:
   - {fileID: 654838962758053459}
   - {fileID: 4566087003091647845}
-  - {fileID: 6226614790110342969}
   - {fileID: -8117295751542669857}
   m_Volume: 660ce38bdc6e5b440acb9300ece6f136
   m_Pitch: 6723249ca30ae5f4dbac40739e557d1f
