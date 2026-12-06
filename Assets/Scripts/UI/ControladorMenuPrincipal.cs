@@ -6,6 +6,7 @@ public sealed class ControladorMenuPrincipal : MonoBehaviour
     [SerializeField] private string escenaJuego = "SampleScene";
     [SerializeField] private GameObject panelPrincipal;
     [SerializeField] private GameObject panelConfiguracion;
+    [SerializeField] private GameObject panelCreditos;
 
     private void Start()
     {
@@ -30,18 +31,39 @@ public sealed class ControladorMenuPrincipal : MonoBehaviour
 
     public void AbrirConfiguracion()
     {
-        panelPrincipal.SetActive(false);
-        panelConfiguracion.SetActive(true);
+        MostrarPanel(panelConfiguracion);
+    }
+
+    public void AbrirCreditos()
+    {
+        MostrarPanel(panelCreditos);
     }
 
     public void VolverAlPrincipal()
     {
-        panelConfiguracion.SetActive(false);
-        panelPrincipal.SetActive(true);
+        MostrarPanel(panelPrincipal);
     }
 
     public void Salir()
     {
         Application.Quit();
+    }
+
+    private void MostrarPanel(GameObject panelVisible)
+    {
+        if (panelVisible == null)
+        {
+            Debug.LogError("Falta asignar un panel en ControladorMenuPrincipal.", this);
+            return;
+        }
+
+        if (panelPrincipal != null)
+            panelPrincipal.SetActive(panelVisible == panelPrincipal);
+
+        if (panelConfiguracion != null)
+            panelConfiguracion.SetActive(panelVisible == panelConfiguracion);
+
+        if (panelCreditos != null)
+            panelCreditos.SetActive(panelVisible == panelCreditos);
     }
 }
