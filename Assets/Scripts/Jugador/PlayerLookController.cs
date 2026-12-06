@@ -87,6 +87,9 @@ public class PlayerLookController : MonoBehaviour
             : firstPersonVerticalLimit;
 
         pitch = Mathf.Clamp(pitch, minimumPitch, maximumPitch);
+        Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+        firstPersonTarget.SetPositionAndRotation(eyeAnchor.position, rotation);
+        thirdPersonTarget.SetPositionAndRotation(eyeAnchor.position, rotation);
     }
 
     private void LateUpdate()

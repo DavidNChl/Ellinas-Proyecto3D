@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class SlotInventario
 {
     public string nombreObjeto = "Vacío";
+    public Sprite icono;
     public int cantidad = 0;
     public int capacidadMaxima = 5;
     public bool estaVacio => cantidad <= 0;
@@ -18,14 +19,24 @@ public class InventarioJugador : MonoBehaviour
     [SerializeField] private SaludJugador saludJugador;
 
     [Header("Equipamiento Visual")]
-    [Tooltip("Objeto 3D del arma sostenida por el jugador (hijo de la cámara o mano).")]
+    [Tooltip("Objeto 3D del arma sostenida por el jugador (opcional si usas SoporteArmaPerspectiva).")]
     [SerializeField] private GameObject modeloArmaEnMano;
     [SerializeField] private string nombreItemArma = "Pistola";
+    [Tooltip("Objeto 3D de la Molotov sostenida por el jugador (opcional si usas SoporteArmaPerspectiva).")]
+    [SerializeField] private GameObject modeloMolotovEnMano;
+
+    [Header("Lanzamiento de Molotov (Stun)")]
+    [SerializeField] private string nombreItemMolotov = "Molotov";
+    [SerializeField] private ProyectilMolotov prefabMolotov;
+    [SerializeField] private Transform puntoLanzamiento;
+    [SerializeField] private float fuerzaLanzamiento = 14f;
+    [SerializeField] private float impulsoVertical = 3.5f;
 
     public int SlotSeleccionado { get; private set; } = 0;
     public SlotInventario[] Slots => slots;
     public string ObjetoEquipadoActual => slots[SlotSeleccionado].estaVacio ? string.Empty : slots[SlotSeleccionado].nombreObjeto;
     public bool TieneArmaEquipada => ObjetoEquipadoActual == nombreItemArma;
+    public bool TieneMolotovEquipada => ObjetoEquipadoActual == nombreItemMolotov;
 
     public event Action InventarioActualizado;
 
@@ -33,6 +44,9 @@ public class InventarioJugador : MonoBehaviour
     {
         if (saludJugador == null)
             saludJugador = GetComponent<SaludJugador>();
+
+        if (puntoLanzamiento == null && Camera.main != null)
+            puntoLanzamiento = Camera.main.transform;
     }
 
     private void Start()
@@ -49,8 +63,14 @@ public class InventarioJugador : MonoBehaviour
         if (Keyboard.current.digit2Key.wasPressedThisFrame) SeleccionarSlot(1);
         if (Keyboard.current.digit3Key.wasPressedThisFrame) SeleccionarSlot(2);
 
-        // Tecla Q para usar consumibles (ej. Botiquín) y dejar E libre para recoger objetos
+        // Tecla Q para usar consumibles (Botiquín) o lanzar Molotov
         if (Keyboard.current.qKey.wasPressedThisFrame)
+        {
+            UsarObjetoSeleccionado();
+        }
+
+        // Clic izquierdo lanza la Molotov si es el objeto seleccionado en mano
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && TieneMolotovEquipada)
         {
             UsarObjetoSeleccionado();
         }
@@ -64,13 +84,16 @@ public class InventarioJugador : MonoBehaviour
         InventarioActualizado?.Invoke();
     }
 
-    public bool AgregarObjeto(string nombre, int cantidad, int maxPorSlot = 5)
+    public bool AgregarObjeto(string nombre, int cantidad, int maxPorSlot = 5, Sprite icono = null)
     {
         for (int i = 0; i < slots.Length; i++)
         {
             if (!slots[i].estaVacio && slots[i].nombreObjeto == nombre && slots[i].cantidad < slots[i].capacidadMaxima)
             {
                 slots[i].cantidad = Mathf.Min(slots[i].cantidad + cantidad, slots[i].capacidadMaxima);
+                if (slots[i].icono == null && icono != null)
+                    slots[i].icono = icono;
+
                 ActualizarVisualEquipamiento();
                 InventarioActualizado?.Invoke();
                 return true;
@@ -82,6 +105,7 @@ public class InventarioJugador : MonoBehaviour
             if (slots[i].estaVacio)
             {
                 slots[i].nombreObjeto = nombre;
+                slots[i].icono = icono;
                 slots[i].capacidadMaxima = maxPorSlot;
                 slots[i].cantidad = Mathf.Min(cantidad, maxPorSlot);
                 ActualizarVisualEquipamiento();
@@ -103,6 +127,7 @@ public class InventarioJugador : MonoBehaviour
         {
             slots[indice].cantidad = 0;
             slots[indice].nombreObjeto = "Vacío";
+            slots[indice].icono = null;
         }
 
         ActualizarVisualEquipamiento();
@@ -122,11 +147,41 @@ public class InventarioJugador : MonoBehaviour
                 saludJugador.RecibirDano(-30f);
             }
         }
+        else if (actual.nombreObjeto == nombreItemMolotov && prefabMolotov != null)
+        {
+            if (ConsumirDelSlot(SlotSeleccionado, 1))
+            {
+                LanzarMolotov();
+            }
+        }
+    }
+
+    private void LanzarMolotov()
+    {
+        Transform origen = puntoLanzamiento != null ? puntoLanzamiento : transform;
+        Vector3 posSpawn = origen.position + origen.forward * 1.3f;
+
+        ProyectilMolotov molotov = Instantiate(prefabMolotov, posSpawn, Quaternion.identity);
+
+        Collider colMolotov = molotov.GetComponent<Collider>();
+        if (colMolotov != null)
+        {
+            foreach (Collider colJugador in GetComponentsInChildren<Collider>())
+            {
+                Physics.IgnoreCollision(colMolotov, colJugador, true);
+            }
+        }
+
+        Vector3 velocidad = origen.forward * fuerzaLanzamiento + Vector3.up * impulsoVertical;
+        molotov.Lanzar(velocidad);
     }
 
     private void ActualizarVisualEquipamiento()
     {
         if (modeloArmaEnMano != null)
             modeloArmaEnMano.SetActive(TieneArmaEquipada);
+
+        if (modeloMolotovEnMano != null)
+            modeloMolotovEnMano.SetActive(TieneMolotovEquipada);
     }
 }

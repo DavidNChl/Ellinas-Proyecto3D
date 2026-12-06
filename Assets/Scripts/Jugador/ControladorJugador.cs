@@ -18,18 +18,22 @@ public class ControladorJugador : MonoBehaviour
     [Tooltip("Altura aproximada del salto en metros.")]
     [SerializeField] private float fuerzaSalto = 1.35f;
     [SerializeField] private float gravedad = -20f;
-    [SerializeField] private LayerMask capasDeSuelo;
+    [SerializeField] private LayerMask capasDeSuelo = ~0;
+    [SerializeField] private float tiempoCoyote = 0.16f;
+    [SerializeField] private float bufferSalto = 0.14f;
 
     private CharacterController controller;
     private float velocidadVertical;
+    private float temporizadorCoyote;
+    private float temporizadorBufferSalto;
+    private bool enSueloCalculado;
 
-    public bool EstaEnSuelo => controller.isGrounded;
+    public bool EstaEnSuelo => enSueloCalculado;
     public bool EstaCorriendo { get; private set; }
     public float IntensidadMovimiento { get; private set; }
     public float VelocidadActual =>
-    IntensidadMovimiento <= 0.01f ? 0f : (EstaCorriendo ? velocidadCarrera : velocidad);
-    
-    // Compatibilidad temporal con EnemigoSigiloso.
+        IntensidadMovimiento <= 0.01f ? 0f : (EstaCorriendo ? velocidadCarrera : velocidad);
+
     public Transform camaraTransform =>
         vista != null ? vista.ViewTransform : null;
 
@@ -51,10 +55,23 @@ public class ControladorJugador : MonoBehaviour
 
     private void ActualizarMovimiento()
     {
-        bool enSuelo = controller.isGrounded;
+        enSueloCalculado = VerificarSuelo();
 
-        if (enSuelo && velocidadVertical < 0f)
-            velocidadVertical = -2f;
+        if (enSueloCalculado)
+        {
+            temporizadorCoyote = tiempoCoyote;
+            if (velocidadVertical < 0f)
+                velocidadVertical = -2f;
+        }
+        else
+        {
+            temporizadorCoyote -= Time.deltaTime;
+        }
+
+        if (input.JumpPressed)
+            temporizadorBufferSalto = bufferSalto;
+        else
+            temporizadorBufferSalto -= Time.deltaTime;
 
         Vector2 entrada = input.Movement;
         IntensidadMovimiento = entrada.magnitude;
@@ -64,32 +81,16 @@ public class ControladorJugador : MonoBehaviour
             entrada.sqrMagnitude > 0.01f;
 
         Transform camara = vista.ViewTransform;
-
         if (camara == null)
             return;
 
-        // Dirección de la cámara proyectada sobre el suelo.
-        // Mirar arriba o abajo no añade movimiento vertical.
-        Vector3 adelante = Vector3.ProjectOnPlane(
-            camara.forward,
-            Vector3.up
-        );
-
+        Vector3 adelante = Vector3.ProjectOnPlane(camara.forward, Vector3.up);
         if (adelante.sqrMagnitude < 0.001f)
-        {
             adelante = vista.MovementRotation * Vector3.forward;
-        }
 
         adelante.Normalize();
-
-        Vector3 derecha = Vector3.Cross(
-            Vector3.up,
-            adelante
-        ).normalized;
-
-        Vector3 direccion =
-            adelante * entrada.y +
-            derecha * entrada.x;
+        Vector3 derecha = Vector3.Cross(Vector3.up, adelante).normalized;
+        Vector3 direccion = adelante * entrada.y + derecha * entrada.x;
 
         if (vista.IsThirdPerson)
         {
@@ -107,55 +108,65 @@ public class ControladorJugador : MonoBehaviour
             transform.rotation = vista.MovementRotation;
         }
 
-        if (input.JumpPressed && enSuelo && TieneApoyoTransitable())
+        // Salto tolerante a bajadas y bordes de roca
+        if (temporizadorBufferSalto > 0f && temporizadorCoyote > 0f)
         {
             velocidadVertical = Mathf.Sqrt(fuerzaSalto * -2f * gravedad);
+            temporizadorBufferSalto = 0f;
+            temporizadorCoyote = 0f;
+            enSueloCalculado = false;
         }
 
         velocidadVertical += gravedad * Time.deltaTime;
 
-        float velocidadActual = EstaCorriendo
-            ? velocidadCarrera
-            : velocidad;
+        float velocidadActual = EstaCorriendo ? velocidadCarrera : velocidad;
+        Vector3 movimiento = direccion * velocidadActual + Vector3.up * velocidadVertical;
 
-        Vector3 movimiento =
-            direccion * velocidadActual +
-            Vector3.up * velocidadVertical;
+        CollisionFlags colisiones = controller.Move(movimiento * Time.deltaTime);
 
-        CollisionFlags colisiones = controller.Move(
-            movimiento * Time.deltaTime
-        );
+        if ((colisiones & CollisionFlags.Below) != 0 && velocidadVertical < 0f)
+        {
+            enSueloCalculado = true;
+            temporizadorCoyote = tiempoCoyote;
+        }
 
-        if ((colisiones & CollisionFlags.Above) != 0 &&
-            velocidadVertical > 0f)
+        if ((colisiones & CollisionFlags.Above) != 0 && velocidadVertical > 0f)
         {
             velocidadVertical = 0f;
         }
     }
-    private bool TieneApoyoTransitable()
-    {
-        Bounds limites = controller.bounds;
 
-        // Empieza un poco por encima de la base de la cápsula.
+    private bool VerificarSuelo()
+    {
+        if (controller.isGrounded)
+            return true;
+
+        Bounds limites = controller.bounds;
+        float radio = Mathf.Max(0.15f, controller.radius * 0.85f);
         Vector3 origen = new Vector3(
             limites.center.x,
-            limites.min.y + 0.15f,
+            limites.min.y + radio + 0.08f,
             limites.center.z
         );
 
-        if (!Physics.Raycast(
+        int mascara = capasDeSuelo.value != 0
+            ? capasDeSuelo.value
+            : ~LayerMask.GetMask("Player");
+
+        if (Physics.SphereCast(
             origen,
+            radio,
             Vector3.down,
             out RaycastHit impacto,
-            0.30f,
-            capasDeSuelo,
+            0.22f,
+            mascara,
             QueryTriggerInteraction.Ignore))
         {
-            return false;
+            float inclinacion = Vector3.Angle(impacto.normal, Vector3.up);
+            return inclinacion <= controller.slopeLimit + 5f;
         }
 
-        float inclinacion = Vector3.Angle(impacto.normal, Vector3.up);
-        return inclinacion <= controller.slopeLimit;
+        return false;
     }
 
     private void OnDisable()
@@ -163,5 +174,7 @@ public class ControladorJugador : MonoBehaviour
         velocidadVertical = 0f;
         EstaCorriendo = false;
         IntensidadMovimiento = 0f;
+        temporizadorCoyote = 0f;
+        temporizadorBufferSalto = 0f;
     }
 }
