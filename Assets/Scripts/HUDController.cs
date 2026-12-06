@@ -7,6 +7,7 @@ public class HUDController : MonoBehaviour
     [Header("Referencias")]
     [SerializeField] private InventarioJugador inventario;
     [SerializeField] private Image[] fondosSlots;
+    [SerializeField] private Image[] iconosSlots; // <-- Nueva lista para los sprites de armas/ítems
     [SerializeField] private TextMeshProUGUI[] textosSlots;
 
     [Header("Colores de Selección")]
@@ -38,12 +39,21 @@ public class HUDController : MonoBehaviour
 
         for (int i = 0; i < fondosSlots.Length && i < slots.Length; i++)
         {
+            bool vacio = slots[i].estaVacio;
+
             if (fondosSlots[i] != null)
                 fondosSlots[i].color = (i == inventario.SlotSeleccionado) ? colorSeleccionado : colorNormal;
 
-            if (textosSlots[i] != null)
+            if (iconosSlots != null && i < iconosSlots.Length && iconosSlots[i] != null)
             {
-                textosSlots[i].text = slots[i].estaVacio
+                bool mostrarIcono = !vacio && slots[i].icono != null;
+                iconosSlots[i].enabled = mostrarIcono;
+                iconosSlots[i].sprite = mostrarIcono ? slots[i].icono : null;
+            }
+
+            if (textosSlots != null && i < textosSlots.Length && textosSlots[i] != null)
+            {
+                textosSlots[i].text = vacio
                     ? $"[{i + 1}]\nVacío"
                     : $"[{i + 1}] {slots[i].nombreObjeto}\nx{slots[i].cantidad}";
             }

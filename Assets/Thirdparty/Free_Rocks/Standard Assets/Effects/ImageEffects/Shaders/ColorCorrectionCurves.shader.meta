@@ -4,8 +4,8 @@ ShaderImporter:
   userData: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 19288
-  packageName: Free Rocks
-  packageVersion: 1.1
-  assetPath: Assets/Free_Rocks/Standard Assets/Effects/ImageEffects/Shaders/ColorCorrectionCurves.shader
-  uploadId: 152148
+  productId: 53211
+  packageName: Realistic Grenades Pack
+  packageVersion: 1.0.2
+  assetPath: Assets/Thirdparty/Free_Rocks/Standard Assets/Effects/ImageEffects/Shaders/ColorCorrectionCurves.shader
+  uploadId: 165610

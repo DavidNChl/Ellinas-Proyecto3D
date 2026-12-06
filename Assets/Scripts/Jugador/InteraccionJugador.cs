@@ -28,7 +28,8 @@ public class InteraccionJugador : MonoBehaviour
             bool recogido = inventario.AgregarObjeto(
                 itemObjetivo.nombreObjeto,
                 itemObjetivo.cantidad,
-                itemObjetivo.capacidadMaximaEnSlot
+                itemObjetivo.capacidadMaximaEnSlot,
+                itemObjetivo.icono
             );
 
             if (recogido)
